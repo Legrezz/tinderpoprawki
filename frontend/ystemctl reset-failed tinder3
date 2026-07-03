@@ -1,0 +1,15 @@
+[0;1;31m×[0m tinder3.service - Tinder3 Backend
+     Loaded: loaded (]8;;file://Legrezz/etc/systemd/system/tinder3.service/etc/systemd/system/tinder3.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;31mfailed[0m (Result: exit-code) since Sat 2026-06-27 22:57:17 CEST; 39min ago
+   Duration: 1.244s
+    Process: 1377292 ExecStart=/root/tinder3-main/backend/venv/bin/uvicorn server:app --host 127.0.0.1 --port 9000 [0;1;31m(code=exited, status=1/FAILURE)[0m
+   Main PID: 1377292 (code=exited, status=1/FAILURE)
+        CPU: 1.240s
+
+Jun 27 22:57:16 Legrezz systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mtinder3.service: Failed with result 'exit-code'.[0m
+Jun 27 22:57:16 Legrezz systemd[1]: tinder3.service: Consumed 1.240s CPU time.
+Jun 27 22:57:17 Legrezz systemd[1]: tinder3.service: Scheduled restart job, restart counter is at 5.
+Jun 27 22:57:17 Legrezz systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mtinder3.service: Start request repeated too quickly.[0m
+Jun 27 22:57:17 Legrezz systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185mtinder3.service: Failed with result 'exit-code'.[0m
+Jun 27 22:57:17 Legrezz systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start tinder3.service - Tinder3 Backend.[0m
+Jun 27 22:57:17 Legrezz systemd[1]: tinder3.service: Consumed 1.240s CPU time.

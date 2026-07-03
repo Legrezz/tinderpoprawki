@@ -1,0 +1,17 @@
+[0;1;32m●[0m tinder3.service - Tinder3 Backend
+     Loaded: loaded (]8;;file://Legrezz/etc/systemd/system/tinder3.service/etc/systemd/system/tinder3.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Sun 2026-06-28 22:30:11 CEST; 21s ago
+   Main PID: 1390358 (uvicorn)
+      Tasks: 1 (limit: 3473)
+     Memory: 94.0M (peak: 94.2M)
+        CPU: 1.322s
+     CGroup: /system.slice/tinder3.service
+             └─[0;38;5;245m1390358 /root/tinder3-main/backend/venv/bin/python3 /root/tinder3-main/backend/venv/bin/uvicorn server:app --host 127.0.0.1 --port 9000[0m
+
+Jun 28 22:30:11 Legrezz systemd[1]: Started tinder3.service - Tinder3 Backend.
+Jun 28 22:30:13 Legrezz uvicorn[1390358]: INFO:     Started server process [1390358]
+Jun 28 22:30:13 Legrezz uvicorn[1390358]: INFO:     Waiting for application startup.
+Jun 28 22:30:13 Legrezz uvicorn[1390358]: INFO:     Application startup complete.
+Jun 28 22:30:13 Legrezz uvicorn[1390358]: INFO:     Uvicorn running on http://127.0.0.1:9000 (Press CTRL+C to quit)
+Jun 28 22:30:16 Legrezz uvicorn[1390358]: INFO:     178.42.35.181:0 - "POST /api/auth/guest HTTP/1.0" 403 Forbidden
+Jun 28 22:30:18 Legrezz uvicorn[1390358]: INFO:     178.42.35.181:0 - "POST /api/auth/guest HTTP/1.0" 403 Forbidden

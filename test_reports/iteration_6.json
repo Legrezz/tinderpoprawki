@@ -1,0 +1,43 @@
+{
+  "summary": "Iter 6 (7-day onboarding drip course) backend tested end-to-end. New suite /app/backend/tests/test_iter6_drip.py = 16/16 PASS in 4.6s. Full regression (iter4 + iter5 + iter6) = 58 passed, 1 skipped (premium SSE skipped by design from iter4) in 9.0s. All required behaviors validated: drip fields init on subscribe, idempotency on resubscribe (drip_started_at preserved), full 7-step progression with completion + Day 8 rollover into regular rotation, multi-lang PL+EN Day 1 in one run + Day 2 on second run, mutual exclusion via total_attempts accounting, /stats exposes drip_in_progress & drip_completed_count (cross-checked against DB), admin drip-course preview (PL/EN/invalid->pl, 401 unauthed, 403 guest), admin reset-drip (200 ok, 404 unknown, 401 unauthed, refreshes drip_started_at).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/newsletter/send-daily", "issue": "Summary schema changed: iter5 returned summary.pl/.en directly; iter6 nests under summary.regular.{lang} (+ new summary.drip). This is an intentional, documented change but it BROKE the iter5 regression test test_valid_token_runs_dry_run with KeyError: 'pl'. Fixed in-place in the iter5 test file (test-script fix within scope). If any external consumer relies on the old shape, this is a breaking API change."},
+      {"endpoint": "POST /api/newsletter/admin/reset-drip", "issue": "Body model SendTestRequest is reused — it has an optional `lang` field that is unused for reset. Functional but the OpenAPI doc misleadingly suggests lang matters here. Consider a dedicated ResetDripRequest with only `to: EmailStr`."},
+      {"endpoint": "POST /api/newsletter/subscribe", "issue": "`already_subscribed` flag still has the iter5 quirk (true only when existing.newsletter_subscribed AND unsubscribe_token). A lead that was unsubscribed and re-subscribes is correctly reported as already_subscribed=false but their drip_started_at is preserved — slight semantic mismatch (the flag is false yet the drip is NOT fresh). Iter6 tests pass; consider clarifying the contract."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_iter6_drip.py",
+    "/app/test_reports/pytest/iter6_results.xml",
+    "/app/test_reports/pytest/iter6_full_regression.xml",
+    "/app/backend/tests/test_iter5_newsletter.py"
+  ],
+  "action_items": [
+    "(Optional) If external cron consumers parse the /send-daily response, document the breaking shape change: summary.pl -> summary.regular.pl + new summary.drip block.",
+    "(Optional, nit) Split reset-drip request model from send-test request model so the OpenAPI is accurate.",
+    "Frontend Landing.jsx i18n labels ('Email — darmowy 7-dniowy kurs' / 'Start the course') were NOT tested per backend-only scope — main agent or next testing iteration should verify via Playwright."
+  ],
+  "critical_code_review_comments": [
+    "routers/newsletter.py:_do_send_daily — drip lessons are sent OUTSIDE the lang loop and the rotation-marker log writes only the REGULAR tip ids (no drip log entry). Drip is logged implicitly via the lead doc (drip_last_lesson_id/drip_last_sent_at) — fine, but newsletter_log lacks per-drip-send observability. Consider adding a `drip` per-lesson rotation-marker for auditing.",
+    "routers/newsletter.py:_do_send_daily — drip update is per-task `await leads_col.update_one({'email': em}, ...)` after each send. Under high subscriber count the bounded Semaphore(8) is fine but each task issues two awaits (send + update). For 10k drip leads that is 20k awaits per cron run; acceptable but consider bulk_write of advance updates.",
+    "routers/newsletter.py:reset_drip — does not validate that the lead has newsletter_subscribed=True. Resetting drip on an unsubscribed lead silently re-arms the course; if next /send-daily fires they will NOT be picked up (filter requires newsletter_subscribed:true) so it's harmless, but worth noting.",
+    "services/drip_course.py — COURSE_LESSONS is a flat list of 14 dicts; lessons_by_lang/lesson_for_day are O(14). Fine for 7+7 but if course grows, switch to a dict keyed by (lang, day).",
+    "routers/newsletter.py:subscribe — re-subscribing a lead whose drip was never started (legacy lead from iter4 /api/leads) DOES initialize drip (correct per spec). But the already_subscribed flag is True for that case, which can confuse the UI ('we already had you' but secretly we started a fresh 7-day course). Consider returning a `drip_started: bool` in the response for clarity.",
+    "routers/newsletter.py:_ensure_admin — still duplicated across iter5 and iter6 endpoints. Move to core/security.require_admin().",
+    "Iter5 test breakage: changing the /send-daily JSON shape without keeping a backwards-compat alias is a public-contract change. If an external cron is in production today against iter5, this WILL break their dashboards/log parsers."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter6_drip.py (NEW — 16 tests, 8 classes)",
+    "/app/backend/tests/test_iter5_newsletter.py (fixed test_valid_token_runs_dry_run to use new summary.regular.{lang} schema)"
+  ],
+  "success_rate": {"backend": "100% (16/16 iter6 + 23/23 iter5 + 19/19 iter4 = 58/58 active, 1 design-skip)", "frontend": "not tested (backend-only per request)"},
+  "test_credentials": "Admin password Banzai1989; X-Cron-Token: newsletter-cron-secret-change-me; RESEND_API_KEY empty (mailer dry-run).",
+  "seed_data_creation": "~25 fresh leads under uuid-prefixed test emails (iter6_*, dripinit_*, dripresub_*, dripe2e_*, dripml*_*, mutex_*, statsdrip_*, resetme_*). One lead (dripe2e) went through full 7-day cycle + 1 regular rotation = drip_completed=true. ~10 newsletter_log docs created. No cleanup needed (uuid-isolated).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run iter6: cd /app/backend && pytest tests/test_iter6_drip.py -v (4.6s). Full regression: pytest tests/test_iter4.py tests/test_iter5_newsletter.py tests/test_iter6_drip.py (9.0s, 58 pass + 1 design-skip). The iter5 test_valid_token_runs_dry_run was patched to read summary.regular.{lang} since /send-daily response shape changed in iter6. Frontend Landing.jsx (PL 'darmowy 7-dniowy kurs' / 'Zacznij kurs', EN 'free 7-day mini course' / 'Start the course') NOT tested. Recommend Playwright check that landing form fires BOTH POST /api/leads AND POST /api/newsletter/subscribe and that the new course-themed labels render correctly per i18n.dict.js update.",
+  "rca of the issue": "Only one failure encountered: iter5 regression test broke due to summary JSON shape change (summary.pl -> summary.regular.pl). Root cause = intentional iter6 schema redesign in _do_send_daily to introduce a new summary.drip namespace; iter5 test hardcoded the old path. Fix: updated iter5 test to use new schema (test-script fix). All other iter6 specifications verified correct end-to-end."
+}

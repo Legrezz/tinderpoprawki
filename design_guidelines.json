@@ -1,0 +1,163 @@
+{
+  "project_name": "AI Dating Coach",
+  "theme": "dark",
+  "archetype": "Archetype 5: Luxury/Premium with Vibrant Play (Dark Mode Dating Dashboard)",
+  "brand": {
+    "name": "AI Dating Coach",
+    "tone": "Empathetic, data-driven, vibrant, private, objective but playful",
+    "languages": ["pl", "en"]
+  },
+  "colors": {
+    "background": {
+      "default": "#0f1117",
+      "card": "#181b24",
+      "card_light": "#222636"
+    },
+    "text": {
+      "primary": "#ffffff",
+      "muted": "#a8adbd"
+    },
+    "brand_accents": {
+      "pink": "#ff4458",
+      "red": "#fd267a",
+      "orange": "#ff6036",
+      "gradient_primary": "linear-gradient(to right, #ff4458, #fd267a, #ff6036)"
+    },
+    "status": {
+      "green_success": "#32d583",
+      "yellow_warning": "#fdb022",
+      "red_danger": "#fd267a"
+    }
+  },
+  "typography": {
+    "strategy": "Tech-approachable pairing that feels modern but highly readable for data.",
+    "headings": {
+      "font_family": "Outfit",
+      "weights": ["600", "700"],
+      "usage": "Use for all H1, H2, H3, widget titles, and score numbers. Tracking tight."
+    },
+    "body": {
+      "font_family": "Manrope",
+      "weights": ["400", "500"],
+      "usage": "Use for paragraphs, descriptions, message suggestions, and labels."
+    },
+    "scales": {
+      "h1": "text-4xl sm:text-5xl tracking-tight font-bold",
+      "h2": "text-2xl sm:text-3xl tracking-tight font-semibold",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "body": "text-base leading-relaxed text-[#a8adbd]",
+      "small": "text-sm text-[#a8adbd]",
+      "score_large": "text-5xl font-bold tracking-tighter"
+    }
+  },
+  "layout_and_spacing": {
+    "philosophy": "Dashboard Control Room + Modern Dating App. High contrast, distinct modules.",
+    "container": "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8",
+    "grid_system": "Bento Grid approach. Use grid-cols-1 md:grid-cols-2 lg:grid-cols-3 or 4 for dashboard tiles.",
+    "radius": "Heavy rounding. Use rounded-2xl or rounded-3xl for cards to mimic modern dating apps like Tinder/Bumble.",
+    "spacing": "Generous inner padding. Cards must have p-6 or p-8.",
+    "borders": "1px solid #222636 on all cards to separate from the #0f1117 background."
+  },
+  "components": {
+    "button": {
+      "primary": "rounded-full bg-gradient-to-r from-[#ff4458] via-[#fd267a] to-[#ff6036] text-white font-semibold shadow-[0_8px_24px_rgba(253,38,122,0.3)] hover:shadow-[0_12px_32px_rgba(253,38,122,0.5)] transition-all hover:-translate-y-1",
+      "secondary": "rounded-full bg-[#222636] text-white hover:bg-[#2a2e40] transition-colors border border-[#a8adbd]/20",
+      "ghost": "rounded-full text-[#a8adbd] hover:text-white hover:bg-[#222636] transition-colors"
+    },
+    "card": {
+      "base": "bg-[#181b24] border border-[#222636] rounded-3xl shadow-lg overflow-hidden",
+      "hover_effect": "hover:border-[#ff4458]/50 transition-colors duration-300"
+    },
+    "progress_bar": {
+      "description": "Crucial for the 8 score metrics (0-100%).",
+      "track": "bg-[#222636] h-3 rounded-full overflow-hidden",
+      "fill": "h-full rounded-full bg-gradient-to-r from-[#fd267a] to-[#ff6036]",
+      "fill_success": "h-full rounded-full bg-[#32d583]",
+      "fill_warning": "h-full rounded-full bg-[#fdb022]"
+    },
+    "inputs_and_forms": {
+      "text_area": "bg-[#0f1117] border border-[#222636] rounded-2xl p-4 text-white focus:border-[#ff4458] focus:ring-1 focus:ring-[#ff4458] transition-all",
+      "drag_drop_zone": "border-2 border-dashed border-[#222636] rounded-3xl p-8 text-center hover:border-[#ff4458] hover:bg-[#ff4458]/5 transition-all cursor-pointer",
+      "checkbox": "rounded text-[#ff4458] focus:ring-[#ff4458] bg-[#0f1117] border-[#222636]"
+    },
+    "badges": {
+      "positive": "bg-[#32d583]/10 text-[#32d583] border border-[#32d583]/20 px-3 py-1 rounded-full text-sm",
+      "negative": "bg-[#fd267a]/10 text-[#fd267a] border border-[#fd267a]/20 px-3 py-1 rounded-full text-sm",
+      "neutral": "bg-[#222636] text-[#a8adbd] px-3 py-1 rounded-full text-sm"
+    }
+  },
+  "icons": {
+    "library": "lucide-react",
+    "primary_usage": {
+      "heart": "Heart (for match probability / interest)",
+      "flame": "Flame (for chemistry / profile strength)",
+      "chat": "MessageCircle (for conversation analysis)",
+      "camera": "Camera (for photo quality)",
+      "upload": "UploadCloud (for drag & drop zone)",
+      "warning": "AlertTriangle (for red flags/don'ts)",
+      "check": "CheckCircle2 (for do's/positive signals)"
+    }
+  },
+  "pages": {
+    "login": {
+      "layout": "Centered card on a dark background. Possibly use abstract neon background image subtly overlaid.",
+      "elements": ["Logo/Title", "Single Password Input", "Primary Gradient Login Button"]
+    },
+    "dashboard": {
+      "layout": "Top nav with Language Switcher and Logout. Grid layout for main actions.",
+      "tiles": [
+        "New Analysis (prominent, gradient border)",
+        "History (recent items list)",
+        "Stats (average score/overview)"
+      ]
+    },
+    "analysis_form": {
+      "layout": "Step-by-step or single scrollable form in a large centered card.",
+      "fields": [
+        "Mode Selector: Radio buttons/cards (Conversation / Profile / Photos / Full)",
+        "Target Name: Text input",
+        "Context/Conversation: Textarea",
+        "Upload: Drag & drop zone for screenshots",
+        "Modifiers: Checkboxes ('No pressure / bez presji', 'More flirty / bardziej flirtująco')"
+      ],
+      "action": "Analyze Button (Primary gradient with loading spinner/animation)"
+    },
+    "report_view": {
+      "layout": "Bento grid of results.",
+      "components": [
+        "Header: Title & short summary with an overall Match Score circle.",
+        "Score Bars Grid (8 metrics): Response Chance, Interest, Meeting Chance, Chemistry, Ghosting Risk, Profile Strength, Photo Quality, Bio Quality.",
+        "Signals Card: Two columns (Positive signals in green, Negative in red).",
+        "Diagnosis Card: AI's overall thought process.",
+        "Next Steps / Message Suggestions: 4 tabs or sections (Safe, Casual, Flirty, Direct/Specific).",
+        "Do's and Don'ts: List format.",
+        "Profile Tips: Actionable bullet points."
+      ]
+    },
+    "history": {
+      "layout": "Table or List view of past reports.",
+      "elements": ["Thumbnail/Avatar", "Name", "Date", "Score", "Action: View/Delete"]
+    }
+  },
+  "media": {
+    "login_background": {
+      "url": "https://images.pexels.com/photos/29506612/pexels-photo-29506612.jpeg",
+      "description": "Vibrant abstract neon lines in dark background. Use with absolute positioning, object-cover, and a heavy dark overlay (bg-[#0f1117]/80) behind the login card."
+    },
+    "empty_state_history": {
+      "url": "https://images.pexels.com/photos/7278915/pexels-photo-7278915.jpeg",
+      "description": "Person texting in dark room with red lighting. Use for 'No history yet' or 'Analyze your first chat' empty states. Must have opacity-40 and rounded-2xl."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly use the exact hex colors provided in the CSS variables section.",
+    "Implement the UI using React, Tailwind CSS, and Shadcn UI. Files are .js, NOT .tsx.",
+    "Ensure all interactive elements (buttons, inputs, tabs, forms, links) have a 'data-testid' attribute (e.g., data-testid='login-submit-button').",
+    "Use framer-motion for micro-interactions (e.g., hover effects on cards, animating the progress bars from 0 to target value on mount).",
+    "The progress bars are a core visual feature. They must feel premium. Use the gradient fill defined in components.progress_bar.",
+    "Implement bilingual support. You can use a simple Context provider or dictionary object for 'pl' and 'en' translations.",
+    "Do NOT use 'Inter' font. Import and use 'Outfit' for headings and 'Manrope' for body text from Google Fonts.",
+    "The layout must be responsive (mobile-first). The report view on mobile should stack cards vertically, while on desktop it should use a CSS Grid (Bento style).",
+    "Add 'lucide-react' for icons."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "summary": "Iter 5 newsletter system backend testing PASS. /app/backend/tests/test_iter5_newsletter.py = 23/23 PASSED in 3.6s. Iter 4 regression (test_iter4.py) re-run also PASS (19/19, 1 skipped by design). All 7 newsletter endpoints validated end-to-end including DB persistence, HTML rendering, cron-token auth, admin JWT enforcement (no-header / guest / lead all rejected, admin ok), dry-run mailer mode (RESEND_API_KEY empty -> newsletter_sends records with status='dry-run', no real email), pool fallback path (OpenRouter sk-emergent fails -> TIPS_POOL used) and tip rotation (two consecutive /send-daily calls return DIFFERENT tip ids because the second call sees the first in last-30-days history).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_iter5_newsletter.py",
+    "/app/test_reports/pytest/iter5_results.xml",
+    "/app/backend/tests/test_iter4.py"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routers/newsletter.py:subscribe — `already_subscribed` returns True only when the existing doc has BOTH newsletter_subscribed=True AND unsubscribe_token. If a user had been unsubscribed (newsletter_subscribed=False) and re-subscribes, the response correctly says already_subscribed=False on the new flow; however the response field is also set to `bool(existing)` for new path which means a lead created earlier via /api/leads (no newsletter fields) re-subscribing gets already_subscribed=True even though they were never on the newsletter. Consider returning already_subscribed only if existing.newsletter_subscribed was True before this call.",
+    "routers/newsletter.py:_do_send_daily — log_doc stores `tip_id` and `lang='pl'` (only PL tip id), so the rotation skips PL repeats but NOT EN repeats. EN can repeat across days. Consider storing both lang ids or two log docs (one per lang) so EN rotates too. Tests still pass because PL and EN start with index 0 each run and order in TIPS_POOL is symmetric, but rotation by-design is PL-only as written.",
+    "services/mailer.py:send_email — when RESEND_API_KEY is empty, the dry-run path still persists every recipient into `newsletter_sends`. After ~100k sends this collection grows fast; add TTL index on `sent_at` for dry-run records, or skip persistence in dry-run mode for high-volume tests.",
+    "routers/newsletter.py:_resolve_tip — `recent` cursor query uses sort+limit then to_list — fine, but the `_id` exclusion and tip_id-only projection are good. Minor: if generate_tip raises (instead of returning None), the whole send-daily 500s. Wrap generate_tip call in try/except.",
+    "routers/newsletter.py:_ensure_admin — duplicates auth logic that already exists in core/security.require_auth. Consider centralizing 'admin only' check in core/security.py (e.g. require_admin) to avoid drift.",
+    "routers/newsletter.py:stats — currently behind require_auth (which in OPEN_ACCESS=true mode lets anyone in). If you ever flip OPEN_ACCESS=false this endpoint will be locked to admin/lead JWTs only — confirm that is intentional vs. public stats."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter5_newsletter.py"],
+  "success_rate": {"backend": "100% (23/23 iter5 + 19/19 iter4 regression)", "frontend": "not tested (backend-only per request)"},
+  "test_credentials": "Admin password Banzai1989; NEWSLETTER_CRON_TOKEN=newsletter-cron-secret-change-me (from /app/backend/.env). RESEND_API_KEY intentionally empty (dry-run mailer).",
+  "seed_data_creation": "Multiple test+{uuid}@example.com subscribers inserted into db.leads (newsletter_subscribed:true|false). 2+ newsletter_log docs created by /send-daily runs (today's date, tip rotation history). Multiple newsletter_sends docs with status='dry-run'. All test data isolated via uuid suffixes — no collision with existing newsletter-test@example.com state. No cleanup needed (idempotent across reruns).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run iter5: `cd /app/backend && REACT_APP_BACKEND_URL=https://tinder-vision-test.preview.emergentagent.com pytest tests/test_iter5_newsletter.py -v` (3.6s, runs 2 workers via xdist). Iter4 regression: `pytest tests/test_iter4.py` (9s). Newsletter endpoints all green. Frontend Landing.jsx newsletter-subscribe wiring + 'Email — codzienny tip o randkach AI' label were NOT tested (backend-only scope). Recommend a Playwright check that submitting an email on landing fires BOTH POST /api/leads AND POST /api/newsletter/subscribe (network panel verification) and that db.leads has newsletter_subscribed:true after the landing form submit.",
+  "rca of the issue": "N/A — no bugs found. All 23 new tests + 19 regression tests pass. Mailer correctly dry-runs (RESEND_API_KEY empty), tip rotation correctly skips last-30-days PL tip ids, admin JWT enforcement strictly checks sub=='admin' (rejects guest+lead+no-header)."
+}

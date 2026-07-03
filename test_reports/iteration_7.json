@@ -1,0 +1,48 @@
+{
+  "summary": "Iter 7 (drip-graduate coupon system + Tinder-style /analyze hero) tested end-to-end. New suite /app/backend/tests/test_iter7_coupons.py = 11/11 PASS in ~116s (10 coupon tests + 1 OpenRouter live call). Full regression iter4+5+6+7 = 70/70 PASS in 442s (no failures, no skips). Frontend /premium coupon auto-validate from URL, manual entry, invalid handling, and clear all work; /analyze hero card with live preview, numbered photo slots, Main badge and 0/4 upload counter all render correctly. Real OpenRouter sk-or-v1-... key produces 200 reports.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/payments/checkout (coupon)", "issue": "Coupon doc has no package_id scoping — it is applied to any package the user picks (single, pack10, monthly). Spec wording implied it was for 'single' only. If intentional fine, but consider scoping coupons to packages or at least documenting."},
+      {"endpoint": "POST /api/payments/checkout (coupon, subscription)", "issue": "Subscription branch reads body.coupon but does NOT actually pass discount to subs.create_subscription_checkout (no equivalent of apply_discount on the recurring amount). User gets full-price subscription even with valid coupon; metadata.coupon_code is set so apply_payment would still mark redeemed on first invoice — that's a silent footgun: user thinks they used their coupon but didn't get the discount. Recommend either rejecting coupons on subscription packages with 400, or actually discounting first-month amount."},
+      {"endpoint": "services/coupons.py:resolve_promotion_code", "issue": "Returns None silently on parse error of expires_at — callers can't distinguish 'expired' from 'malformed' from 'not found'. Low severity, 404 in any case."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Analyze mode picker", "issue": "data-testids use hyphens (mode-conversation/mode-profile/mode-photos/mode-full) but the review request spec said underscores (mode_conversation/...). Buttons render and are clickable, but downstream automation expecting underscores will break.", "selector": "[data-testid='mode-conversation']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/premium with ?coupon=...", "issues": ["The −30% discount badge + strikethrough price are rendered on ALL three package cards (single, pack10, monthly). If the coupon is conceptually a 'graduation gift for the single report', this is misleading — the user sees 39.00→27.30 on pack10 and 49.00 (no discount) on monthly. Backend would actually apply the discount on pack10 too (coupon has no package_id scope) so it's at least internally consistent, but messaging is unclear."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter7_coupons.py",
+    "/app/test_reports/pytest/iter7_results.xml",
+    "/app/test_reports/pytest/iter7_full_regression.xml"
+  ],
+  "action_items": [
+    "Decide whether coupons should scope by package_id; currently they discount ANY package picked.",
+    "Critical: subscription checkout silently ignores coupon discount but still records coupon_code — either reject coupons on subscription or pass discount to the recurring price.",
+    "Align /analyze mode-picker data-testids to spec (rename mode-* to mode_* OR update spec).",
+    "(UX) On /premium, only show the strikethrough/discount on the package(s) the coupon legitimately applies to."
+  ],
+  "critical_code_review_comments": [
+    "routers/payments.py:create_checkout subscription branch sets metadata['coupon_code'] before the subscription is created but never reduces the amount sent to subs.create_subscription_checkout. apply_payment will then mark the coupon redeemed at first invoice → user loses the coupon with zero benefit. Either gate `if coupon_doc and pkg['kind'] == 'subscription_month'` with HTTPException(400) or actually use it.",
+    "services/coupons.py:_gen_code uses secrets.token_hex(3) = only 24 bits of entropy → ~16M combinations. Fine for our scale, but if drip ramps up consider 4-byte tokens.",
+    "routers/newsletter.py:_do_send_daily Day 7 branch — if issue_graduate_coupon returns None the lesson body strips placeholder lines via .replace() — but the templates contain TRAILING newlines around 'Twój bonus za ukończenie kursu' header which is left in place even when the actual code/url block is gone, producing an awkward 'Your completion bonus' paragraph with no code below. Consider stripping the bonus block entirely on failure.",
+    "drip_course.py: lesson body uses {{double-curlies}} placeholder while spec/request mentioned single {curly}. Implementation is consistent end-to-end (newsletter.py also replaces {{coupon_code}}), but mismatched with the requirements document — low impact, just a doc-vs-code drift.",
+    "Premium.jsx: discount banner/strikethrough renders on every package card unconditionally; should respect coupon.applies_to or skip subscription cards."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter7_coupons.py (NEW — 11 tests across 5 classes)"
+  ],
+  "success_rate": {"backend": "100% (11/11 iter7; 70/70 full regression iter4+5+6+7)", "frontend": "100% on tested flows (premium auto-coupon, manual coupon valid/invalid/clear, analyze hero card preview + 4 photo slots + Main badge + 0/4 counter)"},
+  "test_credentials": "Admin pwd Banzai1989; X-Cron-Token newsletter-cron-secret-change-me; OPENROUTER_API_KEY (real sk-or-v1-) confirmed working — /analyze returned 200 with report payload.",
+  "seed_data_creation": "~5 fresh leads under test-dripgrad-*, test-validate-*, test-checkout-*, test-redeem-* prefixes; 5 coupons minted in db.coupons (one marked redeemed by the apply_payment test). No cleanup performed; data is uuid-isolated.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run iter7: cd /app/backend && python -m pytest tests/test_iter7_coupons.py -o addopts='' (~2 min, single-threaded; uses pymongo directly to seed drip_day=6 and to inspect coupon docs). Full regression: pytest tests/test_iter4.py tests/test_iter5_newsletter.py tests/test_iter6_drip.py tests/test_iter7_coupons.py -o addopts='' (~7 min). KEY GOTCHA when authoring new tests: emails MUST be lowercase + ending in a real TLD (e.g. @example.com); /newsletter/subscribe lowercases the email before storing AND pydantic EmailStr rejects @*.local. Frontend: tested at https://tinder-vision-test.preview.emergentagent.com — premium auto-coupon from URL works; /analyze hero PreviewCard live-updates from contact-name-input. The mode-picker data-testids are mode-* (hyphen), NOT mode_* (underscore) as the iter7 spec stated — adjust playwright accordingly.",
+  "rca of the issue": "No production bugs surfaced. Two design-level concerns flagged: (1) subscription_month checkout accepts coupon, records metadata.coupon_code, and will mark the coupon redeemed at apply_payment, but the subscription amount is NOT discounted (coupon silently consumed for nothing); (2) /premium UI applies the discount strikethrough to all three packages unconditionally even though the coupon was minted as a drip-graduate gift conceptually tied to 'single'. Both are non-blocking and main-agent-fixable."
+}

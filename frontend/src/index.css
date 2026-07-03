@@ -1,0 +1,237 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- THEME TOKENS ---------- */
+:root,
+:root.dark {
+    /* Dark theme (default) */
+    --dc-bg:        #0f1117;
+    --dc-bg-soft:   #14171f;
+    --dc-card:      #181b24;
+    --dc-card-light:#222636;
+    --dc-text:      #ffffff;
+    --dc-text-soft: #dcdde6;
+    --dc-muted:     #a8adbd;
+    --dc-border:    #222636;
+    --dc-pink:      #ff4458;
+    --dc-red:       #fd267a;
+    --dc-orange:    #ff6036;
+    --dc-green:     #32d583;
+    --dc-yellow:    #fdb022;
+    --dc-divider-overlay: rgba(255,255,255,0.04);
+    --dc-shadow-strong: 0 30px 80px rgba(0,0,0,0.5);
+    color-scheme: dark;
+}
+
+:root.light {
+    /* Light theme */
+    --dc-bg:        #faf7f5;
+    --dc-bg-soft:   #f1ece8;
+    --dc-card:      #ffffff;
+    --dc-card-light:#ece6e1;
+    --dc-text:      #0f1117;
+    --dc-text-soft: #1f232e;
+    --dc-muted:     #4a5060;
+    --dc-border:    #d8d2cc;
+    --dc-pink:      #e11d48;
+    --dc-red:       #be123c;
+    --dc-orange:    #ea580c;
+    --dc-green:     #15803d;
+    --dc-yellow:    #b45309;
+    --dc-divider-overlay: rgba(0,0,0,0.05);
+    --dc-shadow-strong: 0 30px 80px rgba(20,23,31,0.15);
+    color-scheme: light;
+}
+
+html, body, #root {
+    background-color: var(--dc-bg);
+    color: var(--dc-text);
+    min-height: 100vh;
+    transition: background-color 250ms ease, color 250ms ease;
+}
+
+body {
+    margin: 0;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Outfit', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+}
+
+@layer base {
+    :root {
+        --background: 224 22% 8%;
+        --foreground: 0 0% 100%;
+        --card: 226 19% 12%;
+        --card-foreground: 0 0% 100%;
+        --popover: 226 19% 12%;
+        --popover-foreground: 0 0% 100%;
+        --primary: 348 100% 64%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 226 24% 17%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 226 24% 17%;
+        --muted-foreground: 226 14% 70%;
+        --accent: 226 24% 17%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 336 98% 57%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 226 24% 17%;
+        --input: 226 24% 17%;
+        --ring: 348 100% 64%;
+        --radius: 1rem;
+    }
+    :root.light {
+        --background: 30 30% 97%;
+        --foreground: 226 24% 14%;
+        --card: 0 0% 100%;
+        --card-foreground: 226 24% 14%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 226 24% 14%;
+        --primary: 348 100% 56%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 30 20% 94%;
+        --secondary-foreground: 226 24% 14%;
+        --muted: 30 20% 94%;
+        --muted-foreground: 226 10% 40%;
+        --accent: 30 20% 94%;
+        --accent-foreground: 226 24% 14%;
+        --destructive: 336 98% 50%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 28 14% 88%;
+        --input: 28 14% 88%;
+        --ring: 348 100% 56%;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--dc-bg); }
+::-webkit-scrollbar-thumb { background: var(--dc-card-light); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2a2e40; }
+
+/* Selection */
+::selection { background: rgba(255, 68, 88, 0.35); color: var(--dc-text); }
+
+/* Gradient text utility */
+.dc-gradient-text {
+    background: linear-gradient(to right, #ff4458, #fd267a, #ff6036);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.dc-gradient-bg {
+    background: linear-gradient(135deg, #ff4458 0%, #fd267a 50%, #ff6036 100%);
+}
+
+.dc-card {
+    background: var(--dc-card);
+    border: 1px solid var(--dc-border);
+    border-radius: 1.5rem;
+    transition: background-color 250ms ease, border-color 250ms ease;
+}
+
+.dc-surface {
+    background: var(--dc-card);
+    border: 1px solid var(--dc-border);
+}
+
+.dc-card-hover:hover {
+    border-color: rgba(255, 68, 88, 0.5);
+    transition: border-color 0.3s;
+}
+
+/* Score bar animation */
+@keyframes barFill {
+    from { width: 0%; }
+    to   { width: var(--bar-width); }
+}
+.dc-bar-fill {
+    animation: barFill 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle grain */
+.dc-grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.6) 1px, transparent 0);
+    background-size: 24px 24px;
+}
+
+/* ---------- Marquee for testimonials ---------- */
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+.dc-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+}
+.dc-marquee:hover { animation-play-state: paused; }
+
+/* ---------- Float animation for stacked cards ---------- */
+@keyframes floaty {
+    0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+    50%      { transform: translateY(-8px) rotate(var(--rot, 0deg)); }
+}
+.dc-floaty { animation: floaty 6s ease-in-out infinite; }
+
+/* Gentle pulse */
+@keyframes softpulse {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50%      { opacity: 0.9;  transform: scale(1.04); }
+}
+.dc-softpulse { animation: softpulse 4s ease-in-out infinite; }
+
+/* Background grid for landing */
+.dc-grid-bg {
+    background-image:
+        linear-gradient(to right, var(--dc-divider-overlay) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--dc-divider-overlay) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+
+/* Light theme helpers */
+.light .dc-shadow-soft { box-shadow: 0 12px 30px rgba(20,23,31,0.08); }
+.dark .dc-shadow-soft  { box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+
+/* Force a dark surface regardless of theme (used by report List view that has
+   hardcoded dark colors / white text). Keeps visual consistency without
+   refactoring every nested component. */
+.dc-force-dark {
+    background-color: #0f1117;
+    color: #ffffff;
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid #222636;
+}
+@media (min-width: 640px) {
+    .dc-force-dark { padding: 2rem; }
+}
+.dc-force-dark * { color-scheme: dark; }
+
+@layer base {
+    [data-debug-wrapper="true"] {
+        display: contents !important;
+    }
+}

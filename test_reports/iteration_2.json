@@ -1,0 +1,29 @@
+{
+  "summary": "Iteration 2 e2e testing complete for premium analyses, Stripe payments (card+crypto), PDF export, 7-day public share links, tags/search/filter. 19/19 backend pytest cases pass (test_premium_payments.py) covering: 3 packages (PLN 9.99/39/49), entitlements shape, premium 402-without-credits gating, /payments/checkout for card (PLN) + crypto (USD) returning valid checkout.stripe.com URLs, status-polling with last_check persistence + idempotent _apply_payment, webhook bad-signature -> 400, real OpenRouter premium analyze (MBTI/Big5/attachment/red+green flags/compatibility/long_term/strategy/tags), credits decrement (2->1), GET premium report w/o _id, /reports/{id}/pdf returns application/pdf bytes starting with b'%PDF', share create returns token + ~7d expires, /share/{token} and /share/{token}/pdf work without auth, share returns 404 after parent report delete, list filters by tier/tag/search, standard analyze regression keeps tier='standard' + auto tags. Frontend Playwright covered Dashboard tile-premium + stat-premium, Premium page (3 cards, buy-card/buy-crypto buttons, credits balance, subscription badge, start-premium-analysis), real Stripe card-checkout redirect verified (navigated to https://checkout.stripe.com/c/pay/cs_test_...), AnalyzePremium form (all 7 data-testids + 4 mode selectors), BillingSuccess fail-state for cs_test_invalid showed 'Płatność nieudana lub anulowana', Report page rendered all 14 premium data-testids incl. big5-* (5 bars) + 'Skopiowano' toast on share click, History page (search/filters/tag-cloud with 11 tag pills, premium filter narrowed list to premium report), SharedReport without auth rendered shared-report-page + shared-pdf-link AND invalid token showed share-error card. No bugs found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_premium_payments.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/iter2_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py is ~645 lines and starts to mix concerns (auth, analyze, reports, payments, webhook, pdf). Consider splitting into routers/auth.py, routers/reports.py, routers/payments.py.",
+    "_apply_payment correctly guards via tx.applied flag, but webhook handler and status-poll both call it without a transaction. Race is unlikely with single-admin setup but consider an atomic findOneAndUpdate({applied:false}) before applying to be fully race-safe.",
+    "Stripe crypto-USD price mapping (usd_map) is hard-coded; document FX assumption or expose as env vars.",
+    "consume_for_premium spends credit BEFORE OpenRouter call; refund-on-failure is implemented for active subscription-aware path correctly. Good. Note: per-report unlock path (premium_unlocked_by) doesn't consume credit and is also refunded as no-op — fine.",
+    "JWT still has no exp claim (carried from iteration 1).",
+    "/api/payments/status/{session_id} requires auth, which is fine but means the /billing/success page must be visited while logged in. The current flow returns to /billing/success?session_id=... after Stripe redirect — token survives in localStorage so OK."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_premium_payments.py"
+  ],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "100%"},
+  "test_credentials": "Admin password: Banzai1989",
+  "seed_data_creation": "Used mongo to seed entitlements.credits=2 for premium frontend test. After tests: 1 leftover premium report 'Ania - ENFP z pasją do fotografii i podróży' (id=43fd746c-...), 1 active share link (neWPWTLXbhH5PqlkEhydtOb3 expires 2026-07-02), credits=1 remaining. payment_transactions has a few 'initiated' rows from checkout tests (cleanup not required — they have no impact on app state).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend tests live at /app/backend/tests/test_premium_payments.py (new) + /app/backend/tests/backend_test.py (iter1). Run with `pytest backend/tests/ -n 0` because pytest.ini forces -n 2 --dist loadscope which is fine for most but premium test relies on credit state so use -n 0 (or accept that loadscope keeps a single class on one worker). Real Stripe test key (sk_test_emergent) creates live test sessions at checkout.stripe.com — do NOT complete payment. Real OpenRouter calls take 20-90s for premium (much longer than standard); analyze_premium has 240s timeout in test. Frontend toast for share-copy is detected by 'Skopiowano' text. Premium report 43fd746c-... is preserved for further UI testing if needed.",
+  "rca of the issue": "N/A — no bugs found."
+}
